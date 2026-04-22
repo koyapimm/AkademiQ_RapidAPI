@@ -1,0 +1,296 @@
+@model AkademiQRapidApi.Models.News.NewsIndexViewModel
+@{
+    ViewData["Title"] = "Haberler";
+    string FmtDate(long? unix)
+    {
+        if (unix is null or <= 0)
+            return "—";
+        try
+        {
+            var dt = DateTimeOffset.FromUnixTimeSeconds(unix.Value).ToLocalTime();
+            return dt.ToString("dd.MM.yyyy HH:mm");
+        }
+        catch
+        {
+            return "—";
+        }
+    }
+}
+
+<div class="nexus-hero mb-3">
+    <h1 class="nexus-hero-title">Haberler</h1>
+</div>
+
+<div class="dashboard-grid dashboard-grid--page">
+    <section class="widget widget--news news-widget-full" aria-labelledby="news-widget-title">
+        <div class="widget-header">
+            <span class="widget-icon" aria-hidden="true">📰</span>
+            <span id="news-widget-title" class="widget-label">NEWSAPI90 · TOPIC</span>
+            @if (Model.HasArticles && string.IsNullOrEmpty(Model.ErrorMessage))
+            {
+                <span class="widget-status ok">CANLI</span>
+            }
+            else if (Model.ApiKeyMissing)
+            {
+                <span class="widget-status error">ANAHTAR</span>
+            }
+            else if (!string.IsNullOrEmpty(Model.ErrorMessage))
+            {
+                <span class="widget-status error">HATA</span>
+            }
+            else
+            {
+                <span class="widget-status">—</span>
+            }
+        </div>
+        <div class="widget-body">
+            <form method="get" class="news-search mb-3" autocomplete="off">
+                <div class="row g-2">
+                    <div class="col-md-4">
+                        <label class="form-label news-label" for="news-topic">Konu (slug)</label>
+                        <input id="news-topic" class="form-control" type="text" name="topic" value="@Model.Topic" placeholder="örn: latest" />
+                    </div>
+                    <div class="col-md-4">
+                        <label class="form-label news-label" for="news-lang">Dil</label>
+                        <input id="news-lang" class="form-control" type="text" name="language" value="@Model.Language" placeholder="örn: en-US" />
+                    </div>
+                    <div class="col-md-4">
+                        <label class="form-label news-label" for="news-region">Bölge</label>
+                        <input id="news-region" class="form-control" type="text" name="region" value="@Model.Region" placeholder="örn: US" />
+                    </div>
+                </div>
+                <div class="d-flex flex-wrap gap-2 align-items-center mt-2">
+                    <button class="btn btn-save" type="submit">Getir</button>
+                </div>
+            </form>
+
+            @if (!string.IsNullOrEmpty(Model.ErrorMessage))
+            {
+                <p class="text-danger mb-0" style="font-size: 0.9rem; line-height: 1.5;">@Model.ErrorMessage</p>
+                @if (Model.ApiKeyMissing)
+                {
+                    <p class="widget-meta-inline mt-3 mb-0">
+                        <code>dotnet user-secrets set "RapidApi:Key" "ANAHTARINIZ" --project AkademiQRapidApi.csproj</code>
+                    </p>
+                }
+            }
+            else if (Model.HasArticles)
+            {
+                <div class="news-grid">
+                    @foreach (var a in Model.Articles)
+                    {
+                        var title = string.IsNullOrWhiteSpace(a.Title) ? "—" : a.Title.Trim();
+                        var publisher = string.IsNullOrWhiteSpace(a.Publisher) ? null : a.Publisher.Trim();
+                        var domain = string.IsNullOrWhiteSpace(a.Domain) ? null : a.Domain.Trim();
+                        var author = string.IsNullOrWhiteSpace(a.Author) ? null : a.Author.Trim();
+                        var link = string.IsNullOrWhiteSpace(a.Link) ? null : a.Link.Trim();
+                        var img = string.IsNullOrWhiteSpace(a.Image) ? null : a.Image.Trim();
+                        var logo = string.IsNullOrWhiteSpace(a.PubLogo) ? null : a.PubLogo.Trim();
+
+                        <article class="news-card">
+                            <div class="news-card__media">
+                                @if (img is not null)
+                                {
+                                    <img src="@img" alt="" loading="lazy" />
+                                }
+                                else
+                                {
+                                    <div class="news-card__media-fallback" aria-hidden="true">IMG</div>
+                                }
+                            </div>
+
+                            <div class="news-card__body">
+                                <div class="news-card__meta">
+                                    @if (logo is not null)
+                                    {
+                                        <img class="news-card__logo" src="@logo" alt="" loading="lazy" />
+                                    }
+                                    <div class="news-card__meta-text">
+                                        <div class="news-card__pub">
+                                            @(publisher ?? "—")
+                                            @if (domain is not null)
+                                            {
+                                                <span class="news-card__domain">· @domain</span>
+                                            }
+                                        </div>
+                                        <div class="news-card__when">@FmtDate(a.Date)</div>
+                                    </div>
+                                </div>
+
+                                <h2 class="news-card__title">
+                                    @if (link is not null)
+                                    {
+                                        <a href="@link" target="_blank" rel="noopener noreferrer">@title</a>
+                                    }
+                                    else
+                                    {
+                                        @title
+                                    }
+                                </h2>
+
+                                @if (author is not null)
+                                {
+                                    <div class="news-card__author">Yazar: @author</div>
+                                }
+
+                                @if (a.RelatedArticles is { Count: > 0 })
+                                {
+                                    <div class="news-related" aria-label="İlgili haberler">
+                                        <div class="news-related__k">İlgili</div>
+                                        <div class="news-related__list">
+                                            @foreach (var r in a.RelatedArticles.Take(3))
+                                            {
+                                                var rt = string.IsNullOrWhiteSpace(r.Title) ? "—" : r.Title.Trim();
+                                                var rl = string.IsNullOrWhiteSpace(r.Link) ? null : r.Link.Trim();
+                                                <div class="news-related__item">
+                                                    @if (rl is not null)
+                                                    {
+                                                        <a href="@rl" target="_blank" rel="noopener noreferrer">@rt</a>
+                                                    }
+                                                    else
+                                                    {
+                                                        @rt
+                                                    }
+                                                    @if (!string.IsNullOrWhiteSpace(r.Publisher))
+                                                    {
+                                                        <span class="news-related__sub">· @r.Publisher.Trim()</span>
+                                                    }
+                                                </div>
+                                            }
+                                        </div>
+                                    </div>
+                                }
+                            </div>
+                        </article>
+                    }
+                </div>
+            }
+            else
+            {
+                <p class="mb-0" style="color: var(--text-secondary);">Gösterilecek veri yok.</p>
+            }
+        </div>
+    </section>
+</div>
+
+@section Styles {
+    <style>
+        .news-widget-full { max-width: 100%; }
+        .news-label {
+            font-family: var(--font-mono);
+            font-size: 10px;
+            letter-spacing: 0.08em;
+            text-transform: uppercase;
+            color: var(--text-muted);
+        }
+        .news-grid {
+            display: grid;
+            grid-template-columns: 1fr;
+            gap: 0.85rem;
+        }
+        @@media (min-width: 980px) {
+            .news-grid { grid-template-columns: 1fr 1fr; }
+        }
+        .news-card {
+            display: grid;
+            grid-template-columns: 160px 1fr;
+            gap: 0.85rem;
+            border-radius: var(--radius, 16px);
+            border: 1px solid var(--border-subtle, rgba(0, 100, 180, 0.2));
+            background: linear-gradient(145deg, rgba(8, 24, 48, 0.55), rgba(4, 10, 20, 0.85));
+            padding: 0.85rem;
+            min-width: 0;
+        }
+        @@media (max-width: 640px) {
+            .news-card { grid-template-columns: 1fr; }
+        }
+        .news-card__media img {
+            width: 100%;
+            height: 110px;
+            object-fit: cover;
+            border-radius: 12px;
+            border: 1px solid rgba(0, 245, 255, 0.12);
+        }
+        .news-card__media-fallback {
+            width: 100%;
+            height: 110px;
+            border-radius: 12px;
+            border: 1px dashed rgba(0, 245, 255, 0.18);
+            display: grid;
+            place-items: center;
+            font-family: var(--font-mono);
+            font-size: 10px;
+            letter-spacing: 0.14em;
+            color: var(--text-muted);
+        }
+        .news-card__meta {
+            display: flex;
+            gap: 0.65rem;
+            align-items: flex-start;
+            margin-bottom: 0.55rem;
+        }
+        .news-card__logo {
+            width: 22px;
+            height: 22px;
+            border-radius: 6px;
+            border: 1px solid rgba(0, 245, 255, 0.12);
+            background: rgba(0,0,0,0.25);
+        }
+        .news-card__meta-text { min-width: 0; }
+        .news-card__pub {
+            font-family: var(--font-mono);
+            font-size: 10px;
+            letter-spacing: 0.08em;
+            text-transform: uppercase;
+            color: var(--text-secondary);
+            line-height: 1.2;
+        }
+        .news-card__domain { color: var(--text-muted); }
+        .news-card__when {
+            margin-top: 0.2rem;
+            font-family: var(--font-mono);
+            font-size: 10px;
+            color: var(--neon-cyan);
+            opacity: 0.85;
+        }
+        .news-card__title {
+            margin: 0;
+            font-family: var(--font-display);
+            font-size: 1.02rem;
+            font-weight: 800;
+            line-height: 1.25;
+            color: var(--text-primary);
+        }
+        .news-card__title a { color: inherit; text-decoration: none; }
+        .news-card__title a:hover { text-decoration: underline; text-underline-offset: 3px; }
+        .news-card__author {
+            margin-top: 0.45rem;
+            font-family: var(--font-mono);
+            font-size: 10px;
+            color: var(--text-muted);
+        }
+        .news-related {
+            margin-top: 0.65rem;
+            padding-top: 0.65rem;
+            border-top: 1px solid rgba(0, 100, 180, 0.15);
+        }
+        .news-related__k {
+            font-family: var(--font-mono);
+            font-size: 9px;
+            letter-spacing: 0.12em;
+            text-transform: uppercase;
+            color: var(--text-muted);
+            margin-bottom: 0.35rem;
+        }
+        .news-related__item {
+            font-family: var(--font-mono);
+            font-size: 11px;
+            line-height: 1.35;
+            color: var(--text-primary);
+            margin: 0.25rem 0;
+        }
+        .news-related__item a { color: inherit; text-decoration: none; }
+        .news-related__item a:hover { text-decoration: underline; text-underline-offset: 3px; }
+        .news-related__sub { color: var(--text-muted); }
+    </style>
+}

@@ -1,0 +1,47 @@
+@model AkademiQRapidApi.Models.Youtube.YoutubeMp3IndexViewModel
+@{
+    ViewData["Title"] = "YouTube MP3";
+}
+
+<div class="nexus-hero mb-3">
+    <h1 class="nexus-hero-title">YouTube → MP3</h1>
+</div>
+
+<div class="panel-nexus">
+    <div class="panel-nexus-header">İSTEK</div>
+    <div class="panel-nexus-body">
+        <form method="get" asp-action="Index" asp-controller="YoutubeMp3" class="form-nexus mb-0">
+            <label for="url" class="form-label">YouTube video URL’si</label>
+            <div class="input-group">
+                <input type="url" class="form-control" id="url" name="url" value="@Model.YoutubeUrl"
+                       placeholder="https://www.youtube.com/watch?v=…" autocomplete="off" />
+                <button type="submit" class="btn btn-save">Bağlantıyı çöz</button>
+            </div>
+        </form>
+    </div>
+</div>
+
+@if (Model.ApiKeyMissing || !string.IsNullOrEmpty(Model.ErrorMessage))
+{
+    <div class="alert alert-warning mt-3" role="alert">
+        @if (Model.ApiKeyMissing)
+        {
+            <strong>Anahtar eksik.</strong>
+        }
+        @(Model.ErrorMessage ?? "İşlem tamamlanamadı.")
+    </div>
+}
+
+@if (Model.HasResult)
+{
+    <div class="panel-nexus mt-3">
+        <div class="panel-nexus-header">İNDİRME BAĞLANTISI</div>
+        <div class="panel-nexus-body">
+            <p class="small text-break mb-3" style="color: var(--text-secondary); line-height: 1.55;">
+                Aşağıdaki adres üçüncü taraf bir servise yönlendirir; tarayıcıda açıp indirmeyi deneyin.
+            </p>
+            <a class="btn btn-save d-inline-flex align-items-center justify-content-center text-decoration-none mb-3" href="@Model.DownloadUrl" target="_blank" rel="noopener noreferrer">İndirmeyi aç</a>
+            <p class="mb-0 small"><code class="text-break user-select-all nexus-code">@Model.DownloadUrl</code></p>
+        </div>
+    </div>
+}

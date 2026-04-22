@@ -1,0 +1,111 @@
+@model AkademiQRapidApi.Models.Movie.MovieIndexViewModel
+@{
+    ViewData["Title"] = "Filmler";
+}
+
+<div class="nexus-hero mb-4">
+    <h1 class="nexus-hero-title">Filmler</h1>
+</div>
+
+@if (Model.ApiKeyMissing || !string.IsNullOrEmpty(Model.ErrorMessage))
+{
+    <div class="alert alert-warning movie-alert mb-4" role="alert">
+        @if (Model.ApiKeyMissing)
+        {
+            <strong>Anahtar eksik.</strong>
+        }
+        @(Model.ErrorMessage ?? "Liste yüklenemedi.")
+    </div>
+}
+
+<div class="movie-grid">
+    @foreach (var m in Model.Movies)
+    {
+        <article class="movie-card">
+            @if (!string.IsNullOrEmpty(m.ImageUrl))
+            {
+                <a class="movie-card-poster" href="@(m.DetailUrl ?? "#")" target="_blank" rel="noopener noreferrer" aria-label="@m.Title IMDb">
+                    <img src="@m.ImageUrl" alt="" loading="lazy" width="280" height="414" />
+                </a>
+            }
+            <div class="movie-card-body">
+                <div class="movie-card-year">@(m.Year > 0 ? m.Year.ToString() : "—")</div>
+                @if (!string.IsNullOrEmpty(m.DetailUrl))
+                {
+                    <h2 class="movie-card-title"><a href="@m.DetailUrl" target="_blank" rel="noopener noreferrer">@m.Title</a></h2>
+                }
+                else
+                {
+                    <h2 class="movie-card-title">@m.Title</h2>
+                }
+                <p class="movie-card-meta">
+                    @(m.Rating.HasValue ? $"⭐ {m.Rating:0.0}" : "—") · @m.Genre
+                </p>
+            </div>
+        </article>
+    }
+</div>
+
+@section Styles {
+    <style>
+        .movie-alert {
+            border-radius: 10px;
+            border: 1px solid rgba(255, 200, 80, 0.35);
+            background: rgba(40, 30, 0, 0.35);
+            padding: 1rem 1.25rem;
+        }
+        .movie-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
+            gap: 1.25rem;
+        }
+        .movie-card {
+            border: 1px solid rgba(0, 180, 255, 0.2);
+            border-radius: 12px;
+            overflow: hidden;
+            background: rgba(0, 20, 40, 0.35);
+            backdrop-filter: blur(8px);
+            display: flex;
+            flex-direction: column;
+        }
+        .movie-card-poster {
+            display: block;
+            line-height: 0;
+            background: rgba(0, 0, 0, 0.25);
+        }
+        .movie-card-poster img {
+            width: 100%;
+            height: auto;
+            object-fit: cover;
+            aspect-ratio: 2 / 3;
+        }
+        .movie-card-body {
+            padding: 1rem 1.25rem 1.25rem;
+        }
+        .movie-card-year {
+            font-family: var(--font-mono);
+            font-size: 11px;
+            letter-spacing: 0.12em;
+            color: var(--accent, #00b4ff);
+            margin-bottom: 0.5rem;
+        }
+        .movie-card-title {
+            font-family: var(--font-display);
+            font-size: 1.05rem;
+            margin: 0 0 0.5rem;
+            line-height: 1.3;
+        }
+        .movie-card-title a {
+            color: inherit;
+            text-decoration: none;
+        }
+        .movie-card-title a:hover {
+            text-decoration: underline;
+        }
+        .movie-card-meta {
+            margin: 0;
+            font-size: 0.875rem;
+            color: var(--text-muted);
+        }
+    </style>
+}

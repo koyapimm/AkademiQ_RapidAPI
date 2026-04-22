@@ -1,0 +1,30 @@
+## .NET
+bin/
+obj/
+out/
+*.user
+*.suo
+*.userosscache
+*.sln.docstates
+[Dd]ebug/
+[Rr]elease/
+[Bb]uild[Ll]og.*
+*.vspscc
+*.vssscc
+.vs/
+
+## Secrets (yerelde anahtar tutuyorsanız)
+appsettings.*.local.json
+appsettings.Secrets.json
+secrets.json
+*.pfx
+
+## Ortam dosyaları (API key vb. — repoya eklemeyin)
+.env
+.env.*
+!.env.example
+
+## OS
+Thumbs.db
+Desktop.ini
+.DS_Store

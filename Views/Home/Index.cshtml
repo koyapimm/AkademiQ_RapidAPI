@@ -1,0 +1,534 @@
+@model AkademiQRapidApi.Models.Home.HomeDashboardViewModel
+@{
+    ViewData["Title"] = "Kontrol paneli";
+    var weatherIconUrl = string.IsNullOrWhiteSpace(Model.Weather.Icon) ? null : $"https://openweathermap.org/img/wn/{Model.Weather.Icon}@2x.png";
+
+    string FmtNewsDate(long? unix)
+    {
+        if (unix is null or <= 0)
+            return "";
+        try
+        {
+            return DateTimeOffset.FromUnixTimeSeconds(unix.Value).ToLocalTime().ToString("dd.MM.yyyy HH:mm");
+        }
+        catch
+        {
+            return "";
+        }
+    }
+}
+
+
+
+<div class="dashboard-grid dashboard-grid--page home-dashboard">
+    <section class="widget widget--weather" aria-labelledby="home-weather-title">
+        <div class="widget-header">
+            <span class="widget-icon" aria-hidden="true">🌤</span>
+            <span id="home-weather-title" class="widget-label">HAVA · ÖZET</span>
+            <a asp-controller="Weather" asp-action="Index" class="text-decoration-none home-widget-more">Detay →</a>
+            @if (Model.Weather.HasData && string.IsNullOrEmpty(Model.Weather.ErrorMessage))
+            {
+                <span class="widget-status ok">CANLI</span>
+            }
+            else if (Model.Weather.ApiKeyMissing)
+            {
+                <span class="widget-status error">ANAHTAR</span>
+            }
+            else if (!string.IsNullOrEmpty(Model.Weather.ErrorMessage))
+            {
+                <span class="widget-status error">HATA</span>
+            }
+            else
+            {
+                <span class="widget-status">—</span>
+            }
+        </div>
+        <div class="widget-body">
+            @if (!string.IsNullOrEmpty(Model.Weather.ErrorMessage))
+            {
+                <p class="text-danger mb-0" style="font-size: 0.9rem;">@Model.Weather.ErrorMessage</p>
+            }
+            else if (Model.Weather.HasData)
+            {
+                <div class="weather-main">
+                    @if (weatherIconUrl is not null)
+                    {
+                        <img src="@weatherIconUrl" alt="" width="56" height="56" loading="lazy" style="filter: drop-shadow(0 0 12px rgba(0,245,255,.35));" />
+                    }
+                    else
+                    {
+                        <span class="weather-icon-large" aria-hidden="true">🌤</span>
+                    }
+                    <div>
+                        <div class="weather-temp">@((Model.Weather.TempC is null) ? "—" : $"{Model.Weather.TempC:0.#}°C")</div>
+                        <div class="weather-desc">@(string.IsNullOrWhiteSpace(Model.Weather.Description) ? "—" : Model.Weather.Description)</div>
+                        <div class="weather-city mt-1">@Model.Weather.City</div>
+                    </div>
+                </div>
+                <div class="weather-stats mt-3" role="list">
+                    <div class="weather-stat" role="listitem">
+                        <div class="weather-stat-val">@(Model.Weather.FeelsLikeC is null ? "—" : $"{Model.Weather.FeelsLikeC:0.#}°C")</div>
+                        <div class="weather-stat-key">Hissedilen</div>
+                    </div>
+                    <div class="weather-stat" role="listitem">
+                        <div class="weather-stat-val">@(Model.Weather.Humidity is null ? "—" : $"{Model.Weather.Humidity}%")</div>
+                        <div class="weather-stat-key">Nem</div>
+                    </div>
+                    <div class="weather-stat" role="listitem">
+                        <div class="weather-stat-val">@(Model.Weather.WindSpeed is null ? "—" : $"{Model.Weather.WindSpeed:0.##} m/s")</div>
+                        <div class="weather-stat-key">Rüzgar</div>
+                    </div>
+                </div>
+            }
+            else
+            {
+                <p class="mb-0" style="color: var(--text-secondary);">Veri yok.</p>
+            }
+        </div>
+    </section>
+
+    <section class="widget widget--crypto" aria-labelledby="home-crypto-title">
+        <div class="widget-header">
+            <span class="widget-icon" aria-hidden="true">🪙</span>
+            <span id="home-crypto-title" class="widget-label">KRİPTO · TOP</span>
+            <a asp-controller="Crypto" asp-action="Index" class="text-decoration-none home-widget-more">Detay →</a>
+            @if (Model.Crypto.HasCoins && string.IsNullOrEmpty(Model.Crypto.ErrorMessage))
+            {
+                <span class="widget-status ok">CANLI</span>
+            }
+            else if (Model.Crypto.ApiKeyMissing)
+            {
+                <span class="widget-status error">ANAHTAR</span>
+            }
+            else if (!string.IsNullOrEmpty(Model.Crypto.ErrorMessage))
+            {
+                <span class="widget-status error">HATA</span>
+            }
+            else
+            {
+                <span class="widget-status">—</span>
+            }
+        </div>
+        <div class="widget-body">
+            @if (!string.IsNullOrEmpty(Model.Crypto.ErrorMessage))
+            {
+                <p class="text-danger mb-0" style="font-size: 0.9rem;">@Model.Crypto.ErrorMessage</p>
+            }
+            else if (Model.Crypto.HasCoins)
+            {
+                <div class="crypto-list" role="list">
+                    @foreach (var coin in Model.Crypto.Coins.Take(4))
+                    {
+                        <div class="crypto-item" role="listitem">
+                            @if (!string.IsNullOrEmpty(coin.IconUrl))
+                            {
+                                <img class="crypto-coin-img" src="@coin.IconUrl" alt="" width="36" height="36" loading="lazy" />
+                            }
+                            <span class="crypto-symbol">@coin.Symbol</span>
+                            <span class="crypto-name">@coin.Name</span>
+                            <span class="crypto-price">@coin.PriceFormatted</span>
+                            <span class="crypto-change @(coin.ChangePositiveOrZero ? "up" : "down")">@coin.ChangeFormatted</span>
+                        </div>
+                    }
+                </div>
+            }
+            else
+            {
+                <p class="mb-0" style="color: var(--text-secondary);">Coin listesi boş.</p>
+            }
+        </div>
+    </section>
+
+    <section class="widget widget--quote home-dash-quote" aria-labelledby="home-quote-title">
+        <div class="widget-header">
+            <span class="widget-icon" aria-hidden="true">“</span>
+            <span id="home-quote-title" class="widget-label">ALINTI</span>
+            <a asp-controller="Quotes" asp-action="Index" class="text-decoration-none home-widget-more">Detay →</a>
+            @if (Model.Quote.HasQuote && string.IsNullOrEmpty(Model.Quote.ErrorMessage))
+            {
+                <span class="widget-status ok">CANLI</span>
+            }
+            else if (Model.Quote.ApiKeyMissing)
+            {
+                <span class="widget-status error">ANAHTAR</span>
+            }
+            else if (!string.IsNullOrEmpty(Model.Quote.ErrorMessage))
+            {
+                <span class="widget-status error">HATA</span>
+            }
+            else
+            {
+                <span class="widget-status">—</span>
+            }
+        </div>
+        <div class="widget-body">
+            @if (!string.IsNullOrEmpty(Model.Quote.ErrorMessage))
+            {
+                <p class="text-danger mb-0" style="font-size: 0.9rem;">@Model.Quote.ErrorMessage</p>
+            }
+            else if (Model.Quote.HasQuote)
+            {
+                <span class="quote-mark home-dash-quote__mark" aria-hidden="true">“</span>
+                <p class="quote-text home-dash-quote__text mb-0">@(Model.Quote.Quote?.Title ?? "—")</p>
+                <div class="quote-author home-dash-quote__author">@(Model.Quote.Quote?.Author ?? "—")</div>
+            }
+            else
+            {
+                <p class="mb-0" style="color: var(--text-secondary);">Alıntı yok.</p>
+            }
+        </div>
+    </section>
+
+    <section class="widget widget--news home-dash-news" aria-labelledby="home-news-title">
+        <div class="widget-header">
+            <span class="widget-icon" aria-hidden="true">📰</span>
+            <span id="home-news-title" class="widget-label">HABERLER · ÖZET</span>
+            <a asp-controller="News" asp-action="Index" class="text-decoration-none home-widget-more">Tümü →</a>
+            @if (Model.News.HasArticles && string.IsNullOrEmpty(Model.News.ErrorMessage))
+            {
+                <span class="widget-status ok">CANLI</span>
+            }
+            else if (Model.News.ApiKeyMissing)
+            {
+                <span class="widget-status error">ANAHTAR</span>
+            }
+            else if (!string.IsNullOrEmpty(Model.News.ErrorMessage))
+            {
+                <span class="widget-status error">HATA</span>
+            }
+            else
+            {
+                <span class="widget-status">—</span>
+            }
+        </div>
+        <div class="widget-body">
+            @if (Model.News.HasArticles)
+            {
+                <div class="home-news-grid">
+                    @foreach (var a in Model.News.Articles.Take(4))
+                    {
+                        var title = string.IsNullOrWhiteSpace(a.Title) ? "—" : a.Title.Trim();
+                        var img = string.IsNullOrWhiteSpace(a.Image) ? null : a.Image.Trim();
+                        var link = string.IsNullOrWhiteSpace(a.Link) ? null : a.Link.Trim();
+                        var pub = (a.Publisher ?? a.Domain ?? "—").Trim();
+                        var when = FmtNewsDate(a.Date);
+                        var publisher = string.IsNullOrWhiteSpace(a.Publisher) ? null : a.Publisher.Trim();
+                        var domain = string.IsNullOrWhiteSpace(a.Domain) ? null : a.Domain.Trim();
+                        var author = string.IsNullOrWhiteSpace(a.Author) ? null : a.Author.Trim();
+                        var logo = string.IsNullOrWhiteSpace(a.PubLogo) ? null : a.PubLogo.Trim();
+
+                        <article class="news-card">
+                            <div class="news-card__media">
+                                @if (img is not null)
+                                {
+                                    <img src="@img" alt="" loading="lazy" />
+                                }
+                                else
+                                {
+                                    <div class="news-card__media-fallback" aria-hidden="true">IMG</div>
+                                }
+                            </div>
+                            <div class="news-card__body">
+                                <div class="news-card__meta">
+                                    @if (logo is not null)
+                                    {
+                                        <img class="news-card__logo" src="@logo" alt="" loading="lazy" />
+                                    }
+                                    <div class="news-card__meta-text">
+                                        <div class="news-card__pub">
+                                            @(publisher ?? "—")
+                                            @if (domain is not null)
+                                            {
+                                                <span class="news-card__domain">· @domain</span>
+                                            }
+                                        </div>
+                                        <div class="news-card__when">@(string.IsNullOrEmpty(when) ? "—" : when)</div>
+                                    </div>
+                                </div>
+                                <h2 class="news-card__title">
+                                    @if (link is not null)
+                                    {
+                                        <a href="@link" target="_blank" rel="noopener noreferrer">@title</a>
+                                    }
+                                    else
+                                    {
+                                        @title
+                                    }
+                                </h2>
+                                @if (author is not null)
+                                {
+                                    <div class="news-card__author">Yazar: @author</div>
+                                }
+                            </div>
+                        </article>
+                    }
+                </div>
+            }
+            else if (!string.IsNullOrWhiteSpace(Model.News.ErrorMessage))
+            {
+                <p class="text-danger mb-0" style="font-size: 0.9rem;">@Model.News.ErrorMessage</p>
+            }
+            else
+            {
+                <p class="mb-0" style="color: var(--text-secondary);">Haber listesi boş.</p>
+            }
+        </div>
+    </section>
+
+    <section class="widget widget--recipe" aria-labelledby="home-recipe-title">
+        <div class="widget-header">
+            <span class="widget-icon" aria-hidden="true">🍽</span>
+            <span id="home-recipe-title" class="widget-label">TARİF · ÖRNEK</span>
+            <a asp-controller="Recipe" asp-action="Index" class="text-decoration-none home-widget-more">Detay →</a>
+            @if (Model.Recipes.HasRecipes && string.IsNullOrEmpty(Model.Recipes.ErrorMessage))
+            {
+                <span class="widget-status ok">CANLI</span>
+            }
+            else if (Model.Recipes.ApiKeyMissing)
+            {
+                <span class="widget-status error">ANAHTAR</span>
+            }
+            else if (!string.IsNullOrEmpty(Model.Recipes.ErrorMessage))
+            {
+                <span class="widget-status error">HATA</span>
+            }
+            else
+            {
+                <span class="widget-status">—</span>
+            }
+        </div>
+        <div class="widget-body">
+            @if (!string.IsNullOrEmpty(Model.Recipes.ErrorMessage))
+            {
+                <p class="text-danger mb-0" style="font-size: 0.9rem;">@Model.Recipes.ErrorMessage</p>
+            }
+            else if (Model.Recipes.HasRecipes)
+            {
+                var r = Model.Recipes.Recipes.First();
+                <div class="recipe-img-wrap">
+                    @if (!string.IsNullOrWhiteSpace(r.ThumbnailUrl))
+                    {
+                        <img src="@r.ThumbnailUrl" alt="" loading="lazy" />
+                    }
+                    else
+                    {
+                        <div style="height:100%;background:rgba(0,0,0,.4);display:grid;place-items:center;font-family:var(--font-mono);font-size:10px;color:var(--text-muted);">TASTY</div>
+                    }
+                    <div class="recipe-gradient"></div>
+                </div>
+                <div class="recipe-title">@r.Name</div>
+                <div class="recipe-tags">
+                    <span class="recipe-tag">@((r.TotalTimeMinutes is null or 0) ? "Süre —" : $"{r.TotalTimeMinutes} dk")</span>
+                    @if (!string.IsNullOrWhiteSpace(r.TastyUrl))
+                    {
+                        <a class="recipe-tag text-decoration-none" href="@r.TastyUrl" target="_blank" rel="noreferrer" style="color: inherit;">Tasty →</a>
+                    }
+                </div>
+            }
+            else
+            {
+                <p class="mb-0" style="color: var(--text-secondary);">Tarif yok.</p>
+            }
+        </div>
+    </section>
+
+    <section class="widget widget--movie" aria-labelledby="home-movie-title">
+        <div class="widget-header">
+            <span class="widget-icon" aria-hidden="true">🎬</span>
+            <span id="home-movie-title" class="widget-label">FİLM · VİZYON</span>
+            <a asp-controller="Movie" asp-action="Index" class="text-decoration-none home-widget-more">Detay →</a>
+            @if (Model.Movies.HasMovies && string.IsNullOrEmpty(Model.Movies.ErrorMessage))
+            {
+                <span class="widget-status ok">CANLI</span>
+            }
+            else if (Model.Movies.ApiKeyMissing)
+            {
+                <span class="widget-status error">ANAHTAR</span>
+            }
+            else if (!string.IsNullOrEmpty(Model.Movies.ErrorMessage))
+            {
+                <span class="widget-status error">HATA</span>
+            }
+            else
+            {
+                <span class="widget-status">—</span>
+            }
+        </div>
+        <div class="widget-body">
+            @if (!string.IsNullOrEmpty(Model.Movies.ErrorMessage))
+            {
+                <p class="text-danger mb-0" style="font-size: 0.9rem;">@Model.Movies.ErrorMessage</p>
+            }
+            else if (Model.Movies.HasMovies)
+            {
+                var top = Model.Movies.Movies.First();
+                @if (!string.IsNullOrEmpty(top.ImageUrl))
+                {
+                    <img class="movie-poster" src="@top.ImageUrl" alt="" width="80" height="115" loading="lazy" />
+                }
+                <div class="movie-title">@top.Title</div>
+                <div class="movie-year">@(top.Year > 0 ? top.Year.ToString() : "—") @(string.IsNullOrWhiteSpace(top.Genre) ? "" : $"· {top.Genre}")</div>
+                @if (top.Rating.HasValue)
+                {
+                    <div class="movie-rating">⭐ @top.Rating.Value.ToString("0.0")</div>
+                }
+            }
+            else
+            {
+                <p class="mb-0" style="color: var(--text-secondary);">Film verisi yok.</p>
+            }
+        </div>
+    </section>
+
+    <section class="widget widget--music" aria-labelledby="home-yt-title">
+        <div class="widget-header">
+            <span class="widget-icon" aria-hidden="true">🎵</span>
+            <span id="home-yt-title" class="widget-label">YOUTUBE · MP3</span>
+            <a asp-controller="YoutubeMp3" asp-action="Index" class="text-decoration-none home-widget-more">Araç →</a>
+            <span class="widget-status ok">HIZLI</span>
+        </div>
+        <div class="widget-body">
+            <div class="music-player">
+                <div class="home-yt-placeholder mx-auto" aria-hidden="true">▶</div>
+                <div class="music-title">Video bağlantısından MP3</div>
+                <div class="music-artist">RapidAPI · dönüştürücü</div>
+                <a class="btn btn-save d-inline-flex mt-2" asp-controller="YoutubeMp3" asp-action="Index">Sayfayı aç</a>
+            </div>
+        </div>
+    </section>
+</div>
+
+@section Styles {
+    <style>
+        .home-widget-more {
+            font-family: var(--font-mono);
+            font-size: 9px;
+            letter-spacing: 0.12em;
+            text-transform: uppercase;
+            color: var(--neon-cyan);
+            opacity: 0.9;
+            margin-right: 6px;
+            white-space: nowrap;
+        }
+        .home-widget-more:hover { opacity: 1; color: var(--neon-cyan); }
+
+        .home-dash-quote .home-dash-quote__mark {
+            font-size: 2.25rem;
+            line-height: 0.85;
+            margin-bottom: 0.35rem;
+        }
+        .home-dash-quote .home-dash-quote__text {
+            font-size: 0.82rem;
+            line-height: 1.55;
+            display: -webkit-box;
+            -webkit-line-clamp: 10;
+            -webkit-box-orient: vertical;
+            overflow: hidden;
+        }
+        .home-dash-quote .home-dash-quote__author {
+            margin-top: 0.65rem;
+            font-size: 10px;
+        }
+
+        .home-news-grid {
+            display: grid;
+            grid-template-columns: 1fr;
+            gap: 0.85rem;
+        }
+        @@media (min-width: 900px) {
+            .home-news-grid {
+                grid-template-columns: repeat(2, minmax(0, 1fr));
+            }
+        }
+        .news-card {
+            display: grid;
+            grid-template-columns: 160px 1fr;
+            gap: 0.85rem;
+            border-radius: var(--radius, 16px);
+            border: 1px solid var(--border-subtle, rgba(0, 100, 180, 0.2));
+            background: linear-gradient(145deg, rgba(8, 24, 48, 0.55), rgba(4, 10, 20, 0.85));
+            padding: 0.85rem;
+            min-width: 0;
+        }
+        @@media (max-width: 640px) {
+            .news-card { grid-template-columns: 1fr; }
+        }
+        .news-card__media img {
+            width: 100%;
+            height: 110px;
+            object-fit: cover;
+            border-radius: 12px;
+            border: 1px solid rgba(0, 245, 255, 0.12);
+        }
+        .news-card__media-fallback {
+            width: 100%;
+            height: 110px;
+            border-radius: 12px;
+            border: 1px dashed rgba(0, 245, 255, 0.18);
+            display: grid;
+            place-items: center;
+            font-family: var(--font-mono);
+            font-size: 10px;
+            letter-spacing: 0.14em;
+            color: var(--text-muted);
+        }
+        .news-card__meta {
+            display: flex;
+            gap: 0.65rem;
+            align-items: flex-start;
+            margin-bottom: 0.55rem;
+        }
+        .news-card__logo {
+            width: 22px;
+            height: 22px;
+            border-radius: 6px;
+            border: 1px solid rgba(0, 245, 255, 0.12);
+            background: rgba(0,0,0,0.25);
+        }
+        .news-card__meta-text { min-width: 0; }
+        .news-card__pub {
+            font-family: var(--font-mono);
+            font-size: 10px;
+            letter-spacing: 0.08em;
+            text-transform: uppercase;
+            color: var(--text-secondary);
+            line-height: 1.2;
+        }
+        .news-card__domain { color: var(--text-muted); }
+        .news-card__when {
+            margin-top: 0.2rem;
+            font-family: var(--font-mono);
+            font-size: 10px;
+            color: var(--neon-cyan);
+            opacity: 0.85;
+        }
+        .news-card__title {
+            margin: 0;
+            font-family: var(--font-display);
+            font-size: 1.02rem;
+            font-weight: 800;
+            line-height: 1.25;
+            color: var(--text-primary);
+        }
+        .news-card__title a { color: inherit; text-decoration: none; }
+        .news-card__title a:hover { text-decoration: underline; text-underline-offset: 3px; }
+        .news-card__author {
+            margin-top: 0.45rem;
+            font-family: var(--font-mono);
+            font-size: 10px;
+            color: var(--text-muted);
+        }
+        .home-yt-placeholder {
+            width: 80px;
+            height: 80px;
+            border-radius: 12px;
+            border: 2px solid rgba(0, 102, 255, 0.3);
+            box-shadow: 0 0 20px rgba(0, 102, 255, 0.25);
+            background: linear-gradient(145deg, rgba(0, 102, 255, 0.25), rgba(6, 12, 20, 0.9));
+            display: grid;
+            place-items: center;
+            font-size: 1.75rem;
+            color: var(--neon-blue);
+        }
+    </style>
+}

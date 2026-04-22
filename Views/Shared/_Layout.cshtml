@@ -1,0 +1,150 @@
+@{
+    var ctrl = ViewContext.RouteData.Values["controller"]?.ToString();
+    var act = ViewContext.RouteData.Values["action"]?.ToString();
+}
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>@ViewData["Title"] — AkademiQRapidApi</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link href="https://fonts.googleapis.com/css2?family=Space+Mono:wght@400;700&family=Syne:wght@400;600;700;800&family=DM+Sans:wght@300;400;500&display=swap" rel="stylesheet" />
+    <link rel="stylesheet" href="~/lib/bootstrap/dist/css/bootstrap.min.css" />
+    <link rel="stylesheet" href="~/css/site.css" asp-append-version="true" />
+    <link rel="stylesheet" href="~/css/nexus.css" asp-append-version="true" />
+    <link rel="stylesheet" href="~/AkademiQRapidApi.styles.css" asp-append-version="true" />
+    @await RenderSectionAsync("Styles", required: false)
+</head>
+<body>
+    <canvas id="bg-canvas"></canvas>
+
+    <header class="header">
+        <div class="header-left">
+            <a asp-controller="Home" asp-action="Index" class="text-decoration-none d-flex align-items-center gap-3">
+                <div class="logo">
+                    <span class="logo-mark">⬡</span>
+                    <span class="logo-text">NEXUS</span>
+                </div>
+            </a>
+            <div class="header-subtitle d-none d-sm-block">@(ViewData["Title"] ?? "Ana sayfa")</div>
+        </div>
+        <div class="header-center">
+            <div class="live-indicator">
+                <span class="pulse-dot"></span>
+                <span>CANLI</span>
+            </div>
+        </div>
+        <div class="header-right">
+            <div class="clock-display">
+                <div id="clock-time" class="clock-time">--:--:--</div>
+                <div id="clock-date" class="clock-date">---</div>
+            </div>
+        </div>
+    </header>
+
+    <div class="app-shell">
+        <aside class="app-sidebar" id="appSidebar" aria-label="Yan menü">
+            <div class="sidebar-brand">
+                <a asp-controller="Home" asp-action="Index" class="sidebar-brand-link">AkademiQRapidApi</a>
+            </div>
+            <nav class="sidebar-nav" aria-label="Modüller">
+                <div class="sidebar-nav-group">
+                    <div class="sidebar-nav-label">Genel</div>
+                    <a class="sidebar-link @(ctrl == "Home" && act == "Index" ? "active" : null)" asp-controller="Home" asp-action="Index">
+                        <span class="sidebar-ico" aria-hidden="true">⌂</span> Kontrol paneli
+                    </a>
+                    <a class="sidebar-link @(ctrl == "Home" && act == "Privacy" ? "active" : null)" asp-controller="Home" asp-action="Privacy">
+                        <span class="sidebar-ico" aria-hidden="true">ⓘ</span> Gizlilik
+                    </a>
+                </div>
+                <div class="sidebar-nav-group">
+                    <div class="sidebar-nav-label">Medya</div>
+                    <a class="sidebar-link @(ctrl == "Movie" ? "active" : null)" asp-controller="Movie" asp-action="Index">
+                        <span class="sidebar-ico" aria-hidden="true">🎬</span> Filmler
+                    </a>
+                    <a class="sidebar-link @(ctrl == "YoutubeMp3" ? "active" : null)" asp-controller="YoutubeMp3" asp-action="Index">
+                        <span class="sidebar-ico" aria-hidden="true">🎵</span> YouTube MP3
+                    </a>
+                </div>
+                <div class="sidebar-nav-group">
+                    <div class="sidebar-nav-label">Pazar</div>
+                    <a class="sidebar-link @(ctrl == "Crypto" ? "active" : null)" asp-controller="Crypto" asp-action="Index">
+                        <span class="sidebar-ico" aria-hidden="true">🪙</span> Kripto
+                    </a>
+                    <a class="sidebar-link @(ctrl == "Fuel" ? "active" : null)" asp-controller="Fuel" asp-action="Index">
+                        <span class="sidebar-ico" aria-hidden="true">⛽</span> Akaryakıt
+                    </a>
+                </div>
+                <div class="sidebar-nav-group">
+                    <div class="sidebar-nav-label">Yaşam</div>
+                    <a class="sidebar-link @(ctrl == "Recipe" ? "active" : null)" asp-controller="Recipe" asp-action="Index">
+                        <span class="sidebar-ico" aria-hidden="true">🍽</span> Tarifler
+                    </a>
+                    <a class="sidebar-link @(ctrl == "Weather" ? "active" : null)" asp-controller="Weather" asp-action="Index">
+                        <span class="sidebar-ico" aria-hidden="true">🌤</span> Hava
+                    </a>
+                </div>
+                <div class="sidebar-nav-group">
+                    <div class="sidebar-nav-label">Gündem</div>
+                    <a class="sidebar-link @(ctrl == "News" ? "active" : null)" asp-controller="News" asp-action="Index">
+                        <span class="sidebar-ico" aria-hidden="true">📰</span> Haberler
+                    </a>
+                    <a class="sidebar-link @(ctrl == "Quotes" ? "active" : null)" asp-controller="Quotes" asp-action="Index">
+                        <span class="sidebar-ico" aria-hidden="true">“</span> Alıntılar
+                    </a>
+                </div>
+            </nav>
+            <p class="sidebar-foot mb-0">MVC · NEXUS UI</p>
+        </aside>
+
+        <div class="app-main-wrap">
+            <header class="app-topbar d-flex d-lg-none">
+                <button type="button" class="btn btn-sm" id="sidebarToggle" aria-controls="appSidebar" aria-expanded="false" aria-label="Menüyü aç/kapat">☰</button>
+                <span class="small" style="color: var(--text-muted); font-family: var(--font-mono); font-size: 10px; letter-spacing: 0.1em;">MENÜ</span>
+            </header>
+
+            <main class="app-main" role="main">
+                <div class="page-shell">
+                    @RenderBody()
+                </div>
+            </main>
+        </div>
+    </div>
+
+    <div class="sidebar-backdrop d-lg-none" id="sidebarBackdrop" hidden></div>
+
+    <footer class="footer">
+        <span>&copy; 2026 AkademiQRapidApi — <a asp-controller="Home" asp-action="Privacy" class="text-decoration-none" style="color: inherit;">Gizlilik</a></span>
+        <span>Son güncelleme: <span id="last-update">--:--</span></span>
+    </footer>
+
+    <script src="~/lib/jquery/dist/jquery.min.js"></script>
+    <script src="~/lib/bootstrap/dist/js/bootstrap.bundle.min.js"></script>
+    <script src="~/js/site.js" asp-append-version="true"></script>
+    <script src="~/js/nexus-ui.js" asp-append-version="true"></script>
+    <script>
+        (function () {
+            var sb = document.getElementById("appSidebar");
+            var btn = document.getElementById("sidebarToggle");
+            var bd = document.getElementById("sidebarBackdrop");
+            if (!btn || !sb || !bd) return;
+            function close() {
+                sb.classList.remove("sidebar-open");
+                bd.hidden = true;
+                btn.setAttribute("aria-expanded", "false");
+            }
+            function open() {
+                sb.classList.add("sidebar-open");
+                bd.hidden = false;
+                btn.setAttribute("aria-expanded", "true");
+            }
+            btn.addEventListener("click", function () {
+                sb.classList.contains("sidebar-open") ? close() : open();
+            });
+            bd.addEventListener("click", close);
+        })();
+    </script>
+    @await RenderSectionAsync("Scripts", required: false)
+</body>
+</html>

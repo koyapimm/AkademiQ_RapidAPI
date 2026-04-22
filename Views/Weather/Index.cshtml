@@ -1,0 +1,218 @@
+@model AkademiQRapidApi.Models.Weather.WeatherIndexViewModel
+@{
+    ViewData["Title"] = "Hava";
+    var iconUrl = string.IsNullOrWhiteSpace(Model.Icon) ? null : $"https://openweathermap.org/img/wn/{Model.Icon}@2x.png";
+}
+
+<div class="nexus-hero mb-3">
+</div>
+
+<div class="dashboard-grid dashboard-grid--page">
+    <section class="widget widget--weather weather-widget-full" aria-labelledby="weather-widget-title">
+        <div class="widget-header">
+            <span class="widget-icon" aria-hidden="true">🌤</span>
+            <span id="weather-widget-title" class="widget-label">OPEN WEATHER · CITY</span>
+            @if (Model.HasData && string.IsNullOrEmpty(Model.ErrorMessage))
+            {
+                <span class="widget-status ok">CANLI</span>
+            }
+            else if (Model.ApiKeyMissing)
+            {
+                <span class="widget-status error">ANAHTAR</span>
+            }
+            else if (!string.IsNullOrEmpty(Model.ErrorMessage))
+            {
+                <span class="widget-status error">HATA</span>
+            }
+            else
+            {
+                <span class="widget-status">—</span>
+            }
+        </div>
+        <div class="widget-body">
+            <form method="get" class="weather-search form-nexus mb-3" autocomplete="off">
+                <div class="row g-2 align-items-end">
+                    <div class="col-12 col-md-8">
+                        <label class="form-label mb-1" for="weather-city">Şehir</label>
+                        <input id="weather-city" class="form-control" type="text" name="city" value="@Model.City" placeholder="örn: nazilli, izmir, ankara" />
+                        <input type="hidden" name="lang" value="@(string.IsNullOrWhiteSpace(Model.Lang) ? "tr" : Model.Lang)" />
+                    </div>
+                    <div class="col-12 col-md-4 d-grid">
+                        <button class="btn btn-save" type="submit">Getir</button>
+                    </div>
+                </div>
+            </form>
+
+            @if (!string.IsNullOrEmpty(Model.ErrorMessage))
+            {
+                <p class="text-danger mb-0" style="font-size: 0.9rem; line-height: 1.5;">@Model.ErrorMessage</p>
+                @if (Model.ApiKeyMissing)
+                {
+                    <p class="widget-meta-inline mt-3 mb-0">
+                        <code>dotnet user-secrets set "RapidApi:Key" "ANAHTARINIZ" --project AkademiQRapidApi.csproj</code>
+                    </p>
+                }
+            }
+            else if (Model.HasData)
+            {
+                <div class="weather-card">
+                    <div class="weather-card__top">
+                        <div class="weather-card__place">
+                            <div class="weather-card__city">@Model.City</div>
+                            @if (!string.IsNullOrWhiteSpace(Model.CountryCode))
+                            {
+                                <div class="weather-card__cc">@Model.CountryCode</div>
+                            }
+                        </div>
+                        <div class="weather-card__status">
+                            @if (iconUrl is not null)
+                            {
+                                <img src="@iconUrl" alt="" width="56" height="56" loading="lazy" />
+                            }
+                            <div class="weather-card__desc">@(string.IsNullOrWhiteSpace(Model.Description) ? "—" : Model.Description)</div>
+                        </div>
+                    </div>
+
+                    <div class="weather-metrics" role="list">
+                        <div class="weather-metric" role="listitem">
+                            <div class="weather-metric__k">Sıcaklık</div>
+                            <div class="weather-metric__v">
+                                @if (Model.TempC is not null)
+                                {
+                                    <span>@Model.TempC.Value.ToString("0.#")°C</span>
+                                    <span class="weather-metric__sub">@Model.TempF?.ToString("0.#")°F</span>
+                                }
+                                else
+                                {
+                                    <span>—</span>
+                                }
+                            </div>
+                        </div>
+                        <div class="weather-metric" role="listitem">
+                            <div class="weather-metric__k">Hissedilen</div>
+                            <div class="weather-metric__v">
+                                @if (Model.FeelsLikeC is not null)
+                                {
+                                    <span>@Model.FeelsLikeC.Value.ToString("0.#")°C</span>
+                                    <span class="weather-metric__sub">@Model.FeelsLikeF?.ToString("0.#")°F</span>
+                                }
+                                else
+                                {
+                                    <span>—</span>
+                                }
+                            </div>
+                        </div>
+                        <div class="weather-metric" role="listitem">
+                            <div class="weather-metric__k">Nem</div>
+                            <div class="weather-metric__v">@(Model.Humidity is null ? "—" : Model.Humidity + "%")</div>
+                        </div>
+                        <div class="weather-metric" role="listitem">
+                            <div class="weather-metric__k">Basınç</div>
+                            <div class="weather-metric__v">@(Model.Pressure is null ? "—" : Model.Pressure + " hPa")</div>
+                        </div>
+                        <div class="weather-metric" role="listitem">
+                            <div class="weather-metric__k">Rüzgar</div>
+                            <div class="weather-metric__v">@(Model.WindSpeed is null ? "—" : Model.WindSpeed?.ToString("0.##") + " m/s")</div>
+                        </div>
+                        <div class="weather-metric" role="listitem">
+                            <div class="weather-metric__k">Görüş</div>
+                            <div class="weather-metric__v">@(Model.VisibilityMeters is null ? "—" : Model.VisibilityMeters + " m")</div>
+                        </div>
+                    </div>
+                </div>
+            }
+            else
+            {
+                <p class="mb-0" style="color: var(--text-secondary);">Gösterilecek veri yok.</p>
+            }
+        </div>
+    </section>
+</div>
+
+@section Styles {
+    <style>
+        .weather-widget-full { max-width: 100%; }
+        .weather-card {
+            border-radius: var(--radius, 16px);
+            border: 1px solid var(--border-subtle, rgba(0, 100, 180, 0.2));
+            background: linear-gradient(145deg, rgba(8, 24, 48, 0.65), rgba(4, 10, 20, 0.85));
+            padding: 1.1rem 1.2rem;
+        }
+        .weather-card__top {
+            display: flex;
+            align-items: flex-start;
+            justify-content: space-between;
+            gap: 1rem;
+            padding-bottom: 0.75rem;
+            margin-bottom: 0.75rem;
+            border-bottom: 1px solid rgba(0, 100, 180, 0.15);
+        }
+        .weather-card__place { min-width: 0; }
+        .weather-card__city {
+            font-family: var(--font-display);
+            font-size: 1.1rem;
+            font-weight: 800;
+            color: var(--text-primary);
+            line-height: 1.2;
+        }
+        .weather-card__cc {
+            font-family: var(--font-mono);
+            font-size: 9px;
+            letter-spacing: 0.12em;
+            text-transform: uppercase;
+            color: var(--neon-cyan);
+            opacity: 0.85;
+            margin-top: 0.25rem;
+        }
+        .weather-card__status {
+            display: flex;
+            align-items: center;
+            gap: 0.6rem;
+        }
+        .weather-card__status img { filter: drop-shadow(0 6px 18px rgba(0,0,0,0.35)); }
+        .weather-card__desc {
+            font-family: var(--font-mono);
+            font-size: 10px;
+            letter-spacing: 0.08em;
+            text-transform: uppercase;
+            color: var(--text-secondary);
+            max-width: 18rem;
+            text-align: right;
+        }
+        .weather-metrics {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+            gap: 0.75rem;
+        }
+        .weather-metric {
+            border-radius: var(--radius-sm, 8px);
+            border: 1px solid rgba(0, 245, 255, 0.12);
+            background: rgba(0, 0, 0, 0.22);
+            padding: 0.75rem 0.85rem;
+        }
+        .weather-metric__k {
+            font-family: var(--font-mono);
+            font-size: 9px;
+            letter-spacing: 0.12em;
+            text-transform: uppercase;
+            color: var(--text-muted);
+            margin-bottom: 0.35rem;
+        }
+        .weather-metric__v {
+            font-family: var(--font-mono);
+            font-size: 0.95rem;
+            font-weight: 700;
+            color: var(--text-primary);
+            display: flex;
+            align-items: baseline;
+            justify-content: space-between;
+            gap: 0.75rem;
+        }
+        .weather-metric__sub {
+            font-size: 0.8rem;
+            font-weight: 500;
+            color: var(--text-secondary);
+        }
+    </style>
+}
+

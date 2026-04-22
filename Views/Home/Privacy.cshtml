@@ -1,0 +1,40 @@
+@{
+    ViewData["Title"] = "Gizlilik";
+}
+
+<div class="nexus-hero">
+    <h1 class="nexus-hero-title">@ViewData["Title"]</h1>
+    <p class="nexus-hero-sub">
+        Bu örnek uygulama eğitim ve deneme amaçlıdır. Üretimde kullanmadan önce hukuki metinleri kendi veri işleme
+        süreçlerinize göre güncellemeniz gerekir.
+    </p>
+</div>
+
+<div class="panel-nexus">
+    <div class="panel-nexus-header">ÖZET</div>
+    <div class="panel-nexus-body">
+        <ul class="privacy-list mb-0">
+            <li><strong>Çerezler:</strong> Oturum veya analitik için kalıcı çerez kullanımı bu şablonda tanımlı değildir; ihtiyaç halinde ekleyin.</li>
+            <li><strong>Üçüncü taraflar:</strong> RapidAPI üzerinden çağrılan servislerin kendi gizlilik politikaları geçerlidir.</li>
+            <li><strong>Anahtarlar:</strong> API anahtarları sunucu tarafında tutulmalı; istemciye açıkça gönderilmemelidir.</li>
+            <li><strong>Günlükler:</strong> Sunucu günlükleri hata ayıklama için sınırlı HTTP yanıt özetleri içerebilir; üretimde PII loglamayın.</li>
+        </ul>
+    </div>
+</div>
+
+@section Styles {
+    <style>
+        .privacy-list {
+            padding-left: 1.15rem;
+            color: var(--text-secondary);
+            font-size: 0.9rem;
+            line-height: 1.65;
+        }
+        .privacy-list li + li {
+            margin-top: 0.65rem;
+        }
+        .privacy-list strong {
+            color: var(--text-primary);
+        }
+    </style>
+}

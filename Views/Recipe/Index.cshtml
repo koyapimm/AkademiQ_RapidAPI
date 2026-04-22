@@ -1,0 +1,201 @@
+@model AkademiQRapidApi.Models.Recipe.RecipeIndexViewModel
+@{
+    ViewData["Title"] = "Tarifler";
+}
+
+<div class="nexus-hero mb-3">
+</div>
+
+<div class="dashboard-grid dashboard-grid--page">
+    <section class="widget widget--recipe recipe-widget-full" aria-labelledby="recipe-widget-title">
+        <div class="widget-header">
+            <span class="widget-icon" aria-hidden="true">🍽</span>
+            <span id="recipe-widget-title" class="widget-label">TASTY · RECIPES (RANDOM 3)</span>
+            @if (Model.HasRecipes && string.IsNullOrEmpty(Model.ErrorMessage))
+            {
+                <span class="widget-status ok">CANLI</span>
+            }
+            else if (Model.ApiKeyMissing)
+            {
+                <span class="widget-status error">ANAHTAR</span>
+            }
+            else if (!string.IsNullOrEmpty(Model.ErrorMessage))
+            {
+                <span class="widget-status error">HATA</span>
+            }
+            else
+            {
+                <span class="widget-status">—</span>
+            }
+        </div>
+        <div class="widget-body">
+            <form method="get" class="recipe-filter mb-3" autocomplete="off">
+                <div class="row g-2 align-items-end">
+                    <div class="col-12 col-md-5">
+                        <label class="form-label mb-1" style="color: var(--text-secondary); font-size: 0.85rem;">Tag</label>
+                        <input class="form-control" type="text" name="tag" value="@Model.Tag" placeholder="under_30_minutes" />
+                    </div>
+                    <div class="col-6 col-md-2">
+                        <label class="form-label mb-1" style="color: var(--text-secondary); font-size: 0.85rem;">From</label>
+                        <input class="form-control" type="number" name="from" value="@Model.From" min="0" step="1" />
+                    </div>
+                    <div class="col-6 col-md-2">
+                        <label class="form-label mb-1" style="color: var(--text-secondary); font-size: 0.85rem;">Size</label>
+                        <input class="form-control" type="number" name="size" value="@Model.Size" min="1" max="50" step="1" />
+                    </div>
+                    <div class="col-12 col-md-3 d-grid">
+                        <button class="btn btn-save" type="submit">Yenile</button>
+                    </div>
+                </div>
+            </form>
+
+            @if (!string.IsNullOrEmpty(Model.ErrorMessage))
+            {
+                <p class="text-danger mb-0" style="font-size: 0.9rem; line-height: 1.5;">@Model.ErrorMessage</p>
+                @if (Model.ApiKeyMissing)
+                {
+                    <p class="widget-meta-inline mt-3 mb-0">
+                        <code>dotnet user-secrets set "RapidApi:Key" "ANAHTARINIZ" --project AkademiQRapidApi.csproj</code>
+                    </p>
+                }
+            }
+            else if (Model.HasRecipes)
+            {
+                <div class="recipe-card-grid" role="list">
+                    @foreach (var r in Model.Recipes)
+                    {
+                        <article class="recipe-card" role="listitem">
+                            <div class="recipe-card__media">
+                                @if (!string.IsNullOrWhiteSpace(r.ThumbnailUrl))
+                                {
+                                    <img src="@r.ThumbnailUrl" alt="" loading="lazy" />
+                                }
+                                else
+                                {
+                                    <div class="recipe-card__ph" aria-hidden="true">TASTY</div>
+                                }
+                            </div>
+                            <div class="recipe-card__body">
+                                <h2 class="recipe-card__name">@r.Name</h2>
+                                @if (!string.IsNullOrWhiteSpace(r.Description))
+                                {
+                                    <p class="recipe-card__desc">@r.Description</p>
+                                }
+                                <div class="recipe-card__meta">
+                                    <span class="recipe-chip">@((r.TotalTimeMinutes is null or 0) ? "Süre: —" : $"Süre: {r.TotalTimeMinutes} dk")</span>
+                                    <span class="recipe-chip">@(string.IsNullOrWhiteSpace(r.Yields) ? "Porsiyon: —" : r.Yields)</span>
+                                    <span class="recipe-chip">@(r.Score is null ? "Puan: —" : $"Puan: {(r.Score.Value * 100).ToString("0.#")}%")</span>
+                                </div>
+                                @if (!string.IsNullOrWhiteSpace(r.TastyUrl))
+                                {
+                                    <a class="recipe-card__link" href="@r.TastyUrl" target="_blank" rel="noreferrer">Tasty’de aç</a>
+                                }
+                            </div>
+                        </article>
+                    }
+                </div>
+            }
+            else
+            {
+                <p class="mb-0" style="color: var(--text-secondary);">Gösterilecek tarif yok.</p>
+            }
+        </div>
+    </section>
+</div>
+
+@section Styles {
+    <style>
+        .recipe-widget-full { max-width: 100%; }
+        .recipe-card-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+            gap: 1rem;
+        }
+        .recipe-card {
+            border-radius: var(--radius, 16px);
+            border: 1px solid var(--border-subtle, rgba(0, 100, 180, 0.2));
+            background: linear-gradient(145deg, rgba(8, 24, 48, 0.65), rgba(4, 10, 20, 0.85));
+            overflow: hidden;
+            box-shadow: 0 8px 32px rgba(0, 0, 0, 0.35), inset 0 1px 0 rgba(0, 245, 255, 0.06);
+            transition: border-color 0.2s, transform 0.2s, box-shadow 0.2s;
+        }
+        .recipe-card:hover {
+            border-color: rgba(0, 245, 255, 0.25);
+            transform: translateY(-2px);
+            box-shadow: 0 12px 40px rgba(0, 0, 0, 0.45), 0 0 24px rgba(0, 245, 255, 0.08);
+        }
+        .recipe-card__media {
+            aspect-ratio: 16 / 9;
+            background: rgba(0, 0, 0, 0.25);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+        .recipe-card__media img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+            display: block;
+        }
+        .recipe-card__ph {
+            font-family: var(--font-mono);
+            font-size: 11px;
+            letter-spacing: 0.18em;
+            color: var(--neon-cyan);
+            opacity: 0.8;
+        }
+        .recipe-card__body {
+            padding: 1rem 1.1rem 1.1rem;
+            display: flex;
+            flex-direction: column;
+            gap: 0.6rem;
+        }
+        .recipe-card__name {
+            font-family: var(--font-display);
+            font-size: 1.02rem;
+            font-weight: 800;
+            margin: 0;
+            line-height: 1.25;
+            color: var(--text-primary);
+        }
+        .recipe-card__desc {
+            margin: 0;
+            color: var(--text-secondary);
+            font-size: 0.88rem;
+            line-height: 1.45;
+            display: -webkit-box;
+            -webkit-line-clamp: 3;
+            -webkit-box-orient: vertical;
+            overflow: hidden;
+        }
+        .recipe-card__meta {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 0.5rem;
+            margin-top: auto;
+        }
+        .recipe-chip {
+            font-family: var(--font-mono);
+            font-size: 10px;
+            letter-spacing: 0.06em;
+            color: var(--text-muted);
+            border: 1px solid rgba(0, 245, 255, 0.15);
+            background: rgba(0, 0, 0, 0.22);
+            padding: 0.35rem 0.5rem;
+            border-radius: 999px;
+            text-transform: uppercase;
+        }
+        .recipe-card__link {
+            font-family: var(--font-mono);
+            font-size: 10px;
+            letter-spacing: 0.12em;
+            text-transform: uppercase;
+            color: var(--neon-cyan);
+            text-decoration: none;
+            margin-top: 0.15rem;
+            opacity: 0.9;
+        }
+        .recipe-card__link:hover { text-decoration: underline; opacity: 1; }
+    </style>
+}
+
