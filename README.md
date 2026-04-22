@@ -6,6 +6,30 @@
 
 ---
 
+## Ekran görüntüleri
+
+Görseller **`wwwroot`** klasöründedir; aşağıda GitHub üzerinden doğrudan gösterilir.
+
+### Kontrol paneli (NEXUS)
+
+![Kontrol paneli — NEXUS dashboard](wwwroot/hero.png)
+
+### Modül sayfaları
+
+| Kripto | Hava durumu |
+|:---:|:---:|
+| ![Kripto modülü](wwwroot/kripto.png) | ![Hava durumu](wwwroot/weather.png) |
+
+| Tarifler | Alıntılar |
+|:---:|:---:|
+| ![Tarifler](wwwroot/recipes.png) | ![Alıntılar](wwwroot/quotes.png) |
+
+| Filmler | YouTube MP3 |
+|:---:|:---:|
+| ![Filmler](wwwroot/movies.png) | ![YouTube MP3](wwwroot/youtubetomp3.png) |
+
+---
+
 ## Özellikler
 
 ### Kontrol paneli (Ana sayfa)
